@@ -1,10 +1,37 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 
 class Homepage extends StatelessWidget {
   const Homepage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    void handleCreateNewNotification() {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('New notification action clicked')),
+      );
+    }
+
+    void handleShowAboutDialog() {
+      showAboutDialog(
+        context: context,
+        applicationName: 'Scheduled Notifications',
+        applicationVersion: '1.0.0',
+        applicationIcon: const Icon(Icons.notifications_active, color: Color(0xFF667EEA)),
+      );
+    }
+
+    void handleExitApplication() {
+      if (kIsWeb) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Exit is not supported on web')),
+        );
+        return;
+      }
+      SystemNavigator.pop();
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -14,6 +41,45 @@ class Homepage extends StatelessWidget {
         backgroundColor: const Color(0xFF667EEA),
         elevation: 0,
         centerTitle: true,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(44),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: MenuBar(
+              children: [
+                SubmenuButton(
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 12.0),
+                    child: Text('File', style: TextStyle(color: Colors.white)),
+                  ),
+                  menuChildren: [
+                    MenuItemButton(
+                      onPressed: handleCreateNewNotification,
+                      child: const Text('New'),
+                    ),
+                    const MenuDivider(),
+                    MenuItemButton(
+                      onPressed: handleExitApplication,
+                      child: const Text('Exit'),
+                    ),
+                  ],
+                ),
+                SubmenuButton(
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 12.0),
+                    child: Text('Help', style: TextStyle(color: Colors.white)),
+                  ),
+                  menuChildren: [
+                    MenuItemButton(
+                      onPressed: handleShowAboutDialog,
+                      child: const Text('About'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
       body: Container(
         width: double.infinity,
